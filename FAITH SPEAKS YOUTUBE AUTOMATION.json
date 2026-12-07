@@ -1,0 +1,560 @@
+{
+  "name": "FAITH SPEAKS YOUTUBE AUTOMATION",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 6
+            }
+          ]
+        }
+      },
+      "id": "32eb0b09-7e43-4a9a-a6a2-c3ae9338e31e",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -320,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst teachings = [\n  {\n    title: \"YOU ARE A NEW CREATION IN CHRIST\",\n    topic: \"New Creation\",\n    scripture: \"2 Corinthians 5:17-21\",\n    hook: \"Have you ever wondered what really happened when you became born again?\",\n    teaching: \"When you received Christ, something greater than a change in behaviour took place. You became a new creation. Your identity is no longer defined by your former life, your mistakes or your past. In Christ, you have received a new life. This means you must stop allowing yesterday's failures to determine how you see yourself today. God has reconciled you to Himself through Jesus Christ. Your new identity is rooted in what Christ has accomplished, not in what you are trying to accomplish.\",\n    application: \"Begin to renew your mind with God's Word and learn to see yourself through what Christ has done.\",\n    declaration: \"I am a new creation in Christ Jesus. My identity is established in Him.\",\n    answer: \"A person who is in Christ has received new life and a new identity. Their past no longer defines who they are in Him.\",\n    thumbnail: \"NEW CREATION IN CHRIST\",\n    hashtags: [\"#NewCreationInChrist\", \"#IdentityInChrist\", \"#FaithShorts\", \"#BibleTeaching\", \"#JesusChrist\"]\n  },\n  {\n    title: \"YOU ARE THE RIGHTEOUSNESS OF GOD\",\n    topic: \"Righteousness\",\n    scripture: \"2 Corinthians 5:21; Romans 5:17\",\n    hook: \"Your righteousness is not a reward for your perfect performance!\",\n    teaching: \"One of the most beautiful realities of the gospel is that Jesus took our place so that we could receive His righteousness. Righteousness is not something you manufacture through religious activities or human effort. It is a gift received through faith in Christ. This does not mean that godly living is unimportant. Rather, your good works flow from your new identity; they are not the price you pay to become accepted by God. You can approach your Father with confidence because of Jesus.\",\n    application: \"Stop measuring your acceptance by your performance. Grow in the understanding of the righteousness you have received in Christ.\",\n    declaration: \"I am the righteousness of God in Christ Jesus. I stand accepted through His finished work.\",\n    answer: \"Righteousness is received as a gift through faith in Jesus Christ. It is not earned through religious performance or human effort.\",\n    thumbnail: \"RIGHTEOUSNESS IN CHRIST\",\n    hashtags: [\"#RighteousnessInChrist\", \"#GraceThroughFaith\", \"#FaithShorts\", \"#BibleTeaching\", \"#JesusChrist\"]\n  },\n  {\n    title: \"YOU ARE ACCEPTED IN THE BELOVED\",\n    topic: \"Acceptance and Sonship\",\n    scripture: \"Ephesians 1:3-6\",\n    hook: \"You don't have to spend your life trying to earn God's acceptance!\",\n    teaching: \"Ephesians teaches us that God has made us accepted in the Beloved. Notice that your acceptance is connected to Christ, not to your social status, achievements or human approval. Through Jesus, you have been brought into God's family. You are not an outsider trying to convince God to receive you. You have been welcomed through His grace. This truth should change how you pray, how you approach God and how you respond to rejection from people.\",\n    application: \"Build your confidence on God's Word rather than the changing opinions of people.\",\n    declaration: \"I am accepted in Christ. I belong to God's family, and His grace is sufficient for me.\",\n    answer: \"Believers are accepted by God through Jesus Christ and welcomed into His family by grace, not by human achievements or approval.\",\n    thumbnail: \"ACCEPTED IN THE BELOVED\",\n    hashtags: [\"#AcceptedInChrist\", \"#IdentityInChrist\", \"#FaithShorts\", \"#BibleTeaching\", \"#JesusChrist\"]\n  }\n];\n\n// Randomly select one teaching\nconst selected =\n  teachings[Math.floor(Math.random() * teachings.length)];\n\n// Generate the complete narration script\nconst fullScript = [\n  selected.hook,\n  selected.teaching,\n  selected.application,\n  selected.declaration\n].join(\" \");\n\n// Convert the title into a readable YouTube title\nfunction titleCase(text) {\n  return text.toLowerCase().replace(/\\b\\w/g, char => char.toUpperCase());\n}\n\nconst seoTitle = `${titleCase(selected.title)} | Faith Shorts`;\n\n// Generate relevant YouTube search tags\nconst tagCandidates = [\n  \"Faith Shorts\",\n  \"Christian Shorts\",\n  \"Christian motivation\",\n  \"Bible teaching\",\n  \"Christian encouragement\",\n  \"Jesus Christ\",\n  \"Christian living\",\n  \"Bible study\",\n  \"Word of God\",\n  \"Gospel message\",\n  \"Faith declarations\",\n  \"Identity in Christ\",\n  selected.topic,\n  selected.title.toLowerCase(),\n  ...selected.scripture.split(\";\").map(ref => ref.trim())\n];\n\n// Remove duplicates and respect YouTube's 500-character tag limit\nconst youtubeTags = [];\n\nfor (const tag of tagCandidates) {\n  const cleanTag = tag.trim();\n  const duplicate = youtubeTags.some(\n    existing => existing.toLowerCase() === cleanTag.toLowerCase()\n  );\n\n  if (\n    cleanTag &&\n    !duplicate &&\n    [...youtubeTags, cleanTag].join(\",\").length <= 500\n  ) {\n    youtubeTags.push(cleanTag);\n  }\n}\n\n// Prepare hashtags\nconst hashtags = selected.hashtags;\nconst hashtagsText = hashtags.join(\" \");\n\n// Generate the SEO, AEO and GEO description\nconst seoDescription = [\n  `${seoTitle}. Discover what the Bible teaches about ${selected.topic.toLowerCase()} in Christ.`,\n\n  `BIBLICAL ANSWER:\\n${selected.answer}`,\n\n  `In this Faith Shorts message, we explore ${selected.topic.toLowerCase()} through God's Word. ${selected.teaching}`,\n\n  `PRACTICAL APPLICATION:\\n${selected.application}`,\n\n  `FAITH DECLARATION:\\n${selected.declaration}`,\n\n  `SCRIPTURE REFERENCES:\\n${selected.scripture}`,\n\n  `Reflect on this truth, share this message with someone who needs encouragement, and subscribe to Faith Shorts for more Bible-based teachings and daily faith declarations.`,\n\n  hashtagsText\n].join(\"\\n\\n\");\n\n// Thumbnail design instructions\nconst thumbnailStyle =\n  \"Portrait 9:16, deep navy background, subtle cool-blue cinematic lighting, elegant gold typography, thin restrained gold border, no golden sunburst, no rays, no stripes, clean professional Christian branding.\";\n\n// Return all existing and newly generated fields\nreturn [\n  {\n    json: {\n      // Existing video content\n      video_title: selected.title,\n      content_pillar: selected.topic,\n      scripture_reference: selected.scripture,\n      opening_hook: selected.hook,\n      main_teaching: selected.teaching,\n      practical_application: selected.application,\n      faith_declaration: selected.declaration,\n      full_script: fullScript,\n      target_duration: \"45-60 seconds\",\n      video_format: \"9:16\",\n      platform: \"YouTube Shorts\",\n\n      // New SEO metadata\n      seo_title: seoTitle,\n      seo_description: seoDescription,\n      youtube_tags: youtubeTags,\n      youtube_tags_csv: youtubeTags.join(\", \"),\n      hashtags: hashtags,\n      hashtags_text: hashtagsText,\n\n      // New thumbnail information\n      thumbnail_text: selected.thumbnail,\n      thumbnail_scripture: selected.scripture,\n      thumbnail_style: thumbnailStyle\n    }\n  }\n];\n"
+      },
+      "id": "ca244d1f-d595-4789-a5b7-4daaefe56c4c",
+      "name": "Generate New Creation Declarations",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -96,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst content = $input.first().json;\n\n// Divide the main teaching into two parts.\nconst sentences = content.main_teaching\n  .match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [content.main_teaching];\n\nconst midpoint = Math.ceil(sentences.length / 2);\n\nconst teachingPart1 = sentences\n  .slice(0, midpoint).join(\" \").trim();\n\nconst teachingPart2 = sentences\n  .slice(midpoint).join(\" \").trim();\n\nconst scenes = [\n  {\n    scene_type: \"Opening Hook\",\n    text: content.opening_hook,\n    duration: 6\n  },\n  {\n    scene_type: \"Scripture\",\n    text: content.scripture_reference,\n    duration: 7\n  },\n  {\n    scene_type: \"Teaching Part 1\",\n    text: teachingPart1,\n    duration: 14\n  },\n  {\n    scene_type: \"Teaching Part 2\",\n    text: teachingPart2,\n    duration: 14\n  },\n  {\n    scene_type: \"Practical Application\",\n    text: content.practical_application,\n    duration: 8\n  },\n  {\n    scene_type: \"Faith Declaration\",\n    text: content.faith_declaration,\n    duration: 8\n  }\n];\n\nreturn scenes.map((scene, index) => ({\n  json: {\n    video_title: content.video_title,\n    content_pillar: content.content_pillar,\n    video_format: \"9:16\",\n    scene_number: index + 1,\n    total_scenes: scenes.length,\n    scene_type: scene.scene_type,\n    display_text: scene.text,\n    duration_seconds: scene.duration,\n    background_style: \"Elegant dark background with warm golden light\",\n    text_style: \"Large white text with golden highlights\",\n    transition: \"Fade\"\n  }\n}));\n"
+      },
+      "id": "e56235b0-3c1f-4274-9580-36ec0a692888",
+      "name": "Prepare Video Scenes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        128,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst items = $input.all();\n\nif (items.length === 0) {\n  throw new Error(\"No video scenes were received.\");\n}\n\nconst first = items[0].json;\n\nconst scenes = items.map(item => ({\n  scene_number: item.json.scene_number,\n  scene_type: item.json.scene_type,\n  display_text: item.json.display_text,\n  duration_seconds: item.json.duration_seconds,\n  background_style: item.json.background_style,\n  text_style: item.json.text_style,\n  transition: item.json.transition\n}));\n\nconst totalDuration = scenes.reduce(\n  (total, scene) => total + scene.duration_seconds,\n  0\n);\n\nreturn [\n  {\n    json: {\n      video_title: first.video_title,\n      content_pillar: first.content_pillar,\n      video_format: \"9:16\",\n      platform: \"YouTube Shorts\",\n      total_scenes: scenes.length,\n      total_duration_seconds: totalDuration,\n      scenes: scenes\n    }\n  }\n];\n"
+      },
+      "id": "be8ab8cc-27d9-48fa-b07c-91bb7b7d4ef9",
+      "name": "Combine Video Scenes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        352,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.github.com/repos/JamesDarko/faith-shorts-generator/dispatches",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event_type: \"render_video\", client_payload: $json }) }}",
+        "options": {}
+      },
+      "id": "8134150d-80bf-4144-9f5a-cc61766f25ad",
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        576,
+        32
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "ljBC1d2vFADQH3FG",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "unit": "minutes"
+      },
+      "id": "52b20569-cba3-4c49-9bfa-e08d02343eee",
+      "name": "Wait For Render",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        800,
+        32
+      ],
+      "webhookId": "00ae7110-d8c6-4941-967f-4f7b6f15392a"
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/repos/JamesDarko/faith-shorts-generator/actions/artifacts?per_page=10",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "672c4a83-0b0a-41ae-b3e8-9df0df899cb8",
+      "name": "Retrieve GitHub Video Artifact",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1072,
+        32
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "ljBC1d2vFADQH3FG",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "artifacts",
+        "options": {}
+      },
+      "id": "a28ec9dc-3eb3-40dc-9950-a110cb2f67fa",
+      "name": "Split Artifacts",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        1248,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "created_at",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b9780248-365c-4a7d-9af8-02f125960bda",
+      "name": "Newest First",
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        1472,
+        32
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "87d6e66c-1034-4002-ac61-f07329336059",
+      "name": "Latest Artifact",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1696,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.archive_download_url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "c8c6afd3-3d45-4500-ba31-f9aba45b61a5",
+      "name": "Download Artifact",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1952,
+        32
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "ljBC1d2vFADQH3FG",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "7426b427-77c6-42ca-aa76-e2d0083c25c3",
+      "name": "Unzip Video",
+      "type": "n8n-nodes-base.compression",
+      "typeVersion": 1.1,
+      "position": [
+        2192,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "upload",
+        "title": "={{ $('Generate New Creation Declarations').first().json.seo_title }}",
+        "regionCode": "GH",
+        "categoryId": "={{ 22 }}",
+        "binaryProperty": "file_0",
+        "options": {
+          "description": "={{ $('Generate New Creation Declarations').first().json.seo_description }}",
+          "privacyStatus": "unlisted",
+          "tags": "={{ $('Generate New Creation Declarations').first().json.youtube_tags_csv }}"
+        }
+      },
+      "id": "550ead2d-d81d-453f-8580-3c34e3c28dc4",
+      "name": "Upload a video",
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        2528,
+        320
+      ],
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "M9AUCdt6HA0bsomM",
+          "name": "YouTube account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/upload/youtube/v3/thumbnails/set",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "youTubeOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "videoId",
+              "value": "={{$json.uploadId}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "file_1",
+        "options": {}
+      },
+      "id": "ee2829cb-f3bf-4a97-99d8-972ca85cfa20",
+      "name": "Set YouTube Thumbnail",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3248,
+        48
+      ],
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "M9AUCdt6HA0bsomM",
+          "name": "YouTube account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "b363ec74-fd9a-4a95-a655-0595648b3e10",
+      "name": "When clicking ‘Execute workflow’",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -336,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "id": "267ef0b3-8326-4bf4-a500-3caf5101c70d",
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        2912,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/youtube/v3/videos",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "youTubeOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "part",
+              "value": "processingDetails"
+            },
+            {
+              "name": "id",
+              "value": "={{ $json.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8d97af10-c6aa-42d0-a0ab-38db4b23cebb",
+      "name": "Check YouTube Processing",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3088,
+        48
+      ],
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "M9AUCdt6HA0bsomM",
+          "name": "YouTube account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Generate New Creation Declarations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate New Creation Declarations": {
+      "main": [
+        [
+          {
+            "node": "Prepare Video Scenes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Video Scenes": {
+      "main": [
+        [
+          {
+            "node": "Combine Video Scenes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Video Scenes": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Wait For Render",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait For Render": {
+      "main": [
+        [
+          {
+            "node": "Retrieve GitHub Video Artifact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve GitHub Video Artifact": {
+      "main": [
+        [
+          {
+            "node": "Split Artifacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Artifacts": {
+      "main": [
+        [
+          {
+            "node": "Newest First",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Newest First": {
+      "main": [
+        [
+          {
+            "node": "Latest Artifact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Latest Artifact": {
+      "main": [
+        [
+          {
+            "node": "Download Artifact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Artifact": {
+      "main": [
+        [
+          {
+            "node": "Unzip Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unzip Video": {
+      "main": [
+        [
+          {
+            "node": "Upload a video",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload a video": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Generate New Creation Declarations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Check YouTube Processing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ec0090b0-4b62-4c22-abdc-74aa4d56021a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fbcb124b56c0bc728df7df09b6c3efe9196b956e137af99717e7c39839facd30"
+  },
+  "nodeGroups": [],
+  "id": "Ht3psJmTfiMHPjfg",
+  "tags": []
+}
