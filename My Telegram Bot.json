@@ -1,0 +1,134 @@
+{
+  "name": "My Telegram Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9344266c-4d20-40b8-8839-612d9a27a3d5",
+      "name": "Telegram Trigger",
+      "webhookId": "52fb5d95-60f1-4f80-83fe-6a836c59aed0",
+      "credentials": {
+        "telegramApi": {
+          "id": "eVRTyb0HcQ2PWiTG",
+          "name": "Trillionaire_bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "6f5307f1-53a1-4b16-a0d0-fe26dae5be5c",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        208
+      ],
+      "id": "55f9173e-1b97-491b-85a2-06a40f0f4e2c",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        576,
+        0
+      ],
+      "id": "f0a51d99-7372-4a15-991d-2ced76ee9344",
+      "name": "Send a text message",
+      "webhookId": "97546049-af81-4f03-9bd1-bea3cc953cf1",
+      "credentials": {
+        "telegramApi": {
+          "id": "eVRTyb0HcQ2PWiTG",
+          "name": "Trillionaire_bot"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f04dc882-88f8-48ce-b643-0ebc6294dbca",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d7127dc21a0d30b0561b3d2275ba1342f2de8944ae9c04a082c236092dc2025f"
+  },
+  "nodeGroups": [],
+  "id": "wGiiGmOUixaprPx5",
+  "tags": []
+}
