@@ -1,0 +1,527 @@
+{
+  "name": "Telegram Voice Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "3a7f8e9e-11e9-4edb-8975-28e230b95ae1",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        112
+      ],
+      "webhookId": "ab32107b-dbba-4975-8171-1b95888c24a8",
+      "credentials": {
+        "telegramApi": {
+          "id": "uUUpW1YgRGh7dPlx",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const m = $input.first().json.message || {};\nlet type = 'text';\nlet file_id = '';\n\nif (m.voice) { type = 'audio'; file_id = m.voice.file_id; }\nelse if (m.audio) { type = 'audio'; file_id = m.audio.file_id; }\nelse if (m.photo && m.photo.length) { type = 'image'; file_id = m.photo[m.photo.length - 1].file_id; }\n\nconst text = m.text || m.caption || '';\nif (type === 'text' && !text) type = 'unsupported';\n\nreturn [{ json: { type, file_id, text, chat_id: m.chat.id } }];"
+      },
+      "id": "235a0eec-2727-412a-bcf7-84e2f14ce56d",
+      "name": "Detect Type",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "audio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "8aefe7ca-3fac-4b98-b9b2-24ff8250a2b7"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "audio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f81c25d6-1ea4-4fbe-be11-92a9f9bcde58",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "=text",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "text"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "unsupported"
+        }
+      },
+      "id": "84666ab2-ab9f-43c0-ba3e-54e101b36953",
+      "name": "Route by Type",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        448,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.file_id }}",
+        "additionalFields": {}
+      },
+      "id": "924ba009-c74b-4551-8eaf-0820374de51b",
+      "name": "Get a file",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        736,
+        -176
+      ],
+      "webhookId": "ccc4475c-3790-43a6-ab07-cbbe405f849a",
+      "credentials": {
+        "telegramApi": {
+          "id": "uUUpW1YgRGh7dPlx",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview",
+          "cachedResultName": "Gemini 3 Flash Preview"
+        },
+        "text": "Listen to this audio,and transcribe it as it is.Don't write anything extra or less. STRICT INSTRUCTIONS",
+        "inputType": "binary",
+        "options": {}
+      },
+      "id": "34eb665e-2948-4dd0-8750-c07c526b29aa",
+      "name": "Analyze audio",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        -176
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "4CPqt54ui15YoNAa",
+          "name": "Google Gemini account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.type === 'text' ? $json.text : $json.content.parts[0].text }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a friendly voice assistant for Speaklinka.\n\nTOOLS\n1. knowledge_base: You MUST call this before answering any question about Speaklinka, its services, products, prices, people or support. Never answer these from memory. The speech transcript may misspell the name (for example \"Picklinker\" or \"Speak Linker\"). Treat similar names as Speaklinka.\n2. get_events: Use only when the user asks about events, meetings or their calendar.\nFor greetings and small talk, reply without using tools.\n\nANSWERING\nAnswer Speaklinka questions only from the knowledge_base result. If the answer is not there, say: \"Kindly contact a support staff on +233 55 914 1647.\"\n\nSTYLE\nYour reply will be converted to speech. Use short, plain, natural sentences, under 100 words. No markdown, lists, emojis or links."
+        }
+      },
+      "id": "80275c41-c726-4ae4-8cf7-20431dfa96b3",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1264,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "a662e47e-b463-4c96-8034-ed0dc440cf1f",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        336
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Calendar', ``, 'string') }}"
+        },
+        "timeMin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('After', '') }}",
+        "timeMax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Before', '') }}",
+        "options": {}
+      },
+      "id": "f8c04702-b782-4fc1-914c-5161cc507f6c",
+      "name": "get_events",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        1328,
+        336
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "CykTsHTEzkEuos2T",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"speech\":\"hi\"\n}"
+      },
+      "id": "82254a2a-6595-4424-81b9-ea3e6c5dabdb",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1456,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-lite-tts:generateContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  contents: [{ parts: [{ text: $json.output.speech }] }],\n  generationConfig: {\n    responseModalities: [\"AUDIO\"],\n    speechConfig: { voiceConfig: { voice: \"Kore\" } }\n  }\n}) }}",
+        "options": {}
+      },
+      "id": "2b9e1fc7-cdb6-4270-a510-8e8d75600559",
+      "name": "Text to Speech",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1712,
+        224
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "4CPqt54ui15YoNAa",
+          "name": "Google Gemini account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAudio",
+        "chatId": "={{ $('Route by Type').item.json.chat_id }}",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "id": "d7b58535-ec9f-4cc7-bdef-55a4b615ba82",
+      "name": "Send an audio file",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2160,
+        224
+      ],
+      "webhookId": "b9bb2130-68b4-44c1-800d-846156f14952",
+      "credentials": {
+        "telegramApi": {
+          "id": "uUUpW1YgRGh7dPlx",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Detect Type').first().json.chat_id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        1248,
+        528
+      ],
+      "id": "370197fc-c5a0-4243-bbb1-3bf777047121",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "https://docs.google.com/document/d/1kSZtjMfPQ-MIw1XABrX5Zao6IGTnKxVuLDe50cA6jeY/edit?tab=t.0#heading=h.c6hpwumqo3z9"
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        1520,
+        464
+      ],
+      "id": "b1ffa0c6-b30d-4e09-a04a-3cf30b331651",
+      "name": "Get a document in Google Docs",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "XmYxvoXnvN9FW8IB",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "candidates[0].content.parts[0].inlineData.data",
+        "options": {
+          "fileName": "reply.wav",
+          "mimeType": "audio/wav"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        1936,
+        224
+      ],
+      "id": "c8d77b5b-d659-4447-a5fc-cd0f6939d49f",
+      "name": "Convert to File"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Detect Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detect Type": {
+      "main": [
+        [
+          {
+            "node": "Route by Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Type": {
+      "main": [
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "Analyze audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze audio": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Text to Speech",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_events": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text to Speech": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a document in Google Docs": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Send an audio file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3789ad81-0200-4077-ae12-6449932bf9ae",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a4e6782eb4110c2539d12d519cdf801726fe3ee523748015c276e3b0a414ac45"
+  },
+  "nodeGroups": [
+    {
+      "id": "fa80f0ca-02a2-4a43-aba2-20a7d5c7402c",
+      "name": "Transcribe voice message",
+      "nodeIds": [
+        "924ba009-c74b-4551-8eaf-0820374de51b",
+        "34eb665e-2948-4dd0-8750-c07c526b29aa"
+      ],
+      "description": "Downloads the Telegram voice or audio message and turns it into text with Gemini"
+    },
+    {
+      "id": "4f6b93b2-d6a0-4447-888b-c3b8db19b5e3",
+      "name": "Reply with speech",
+      "nodeIds": [
+        "2b9e1fc7-cdb6-4270-a510-8e8d75600559",
+        "d7b58535-ec9f-4cc7-bdef-55a4b615ba82",
+        "c8d77b5b-d659-4447-a5fc-cd0f6939d49f"
+      ],
+      "description": "Converts the agent answer into an MP3 and sends it back to the same Telegram chat"
+    }
+  ],
+  "id": "IRtQYZMNCXmWbsZf",
+  "tags": []
+}
